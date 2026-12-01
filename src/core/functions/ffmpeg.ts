@@ -182,21 +182,24 @@ export async function runFfmpeg(clips: Clip[], config: AppConfig, onProgress?: (
       return;
   }
 
-
-
+  
+  
+  
   await runConcurrent(clips, config.maxConcurrencyProcesses, async (clip: Clip) => {
-
-          try{
-            await runFfmpegSingle(config.ffmpegExePath, config.outputFolder, clip, config.overWriteFiles, config.separateSequences);
-            AppLog.instance.log(`${completed+1} di ${total} - Clip "${calcFinalFileName(clip)}" Elaborata correttamente!`);
-          }
-          catch(error){
-            AppLog.instance.err(`${completed+1} di ${total} - Errore durante il taglio della clip "${calcFinalFileName(clip)}"`,error instanceof Error ? error : new Error(String(error)));
-          }
-          finally{
-            completed++;
-            onProgress?.(completed, total);
-          }
-      }
+      
+        const startTime = performance.now();
+        try{
+        await runFfmpegSingle(config.ffmpegExePath, config.outputFolder, clip, config.overWriteFiles, config.separateSequences);
+            const elapsed = (performance.now() - startTime) / 1000;
+        AppLog.instance.log(`${completed+1} di ${total} - Clip "${calcFinalFileName(clip)}" Elaborata correttamente! - Tempo impiegato: ${elapsed.toFixed(4)} s`);
+        }
+        catch(error){
+        AppLog.instance.err(`${completed+1} di ${total} - Errore durante il taglio della clip "${calcFinalFileName(clip)}"`,error instanceof Error ? error : new Error(String(error)));
+        }
+        finally{
+        completed++;
+        onProgress?.(completed, total);
+        }
+    }
   );
 }

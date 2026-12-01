@@ -214,7 +214,7 @@ export async function runMp4BoxSingle(
 
     const args = [
 
-        "-splitg", splitRange,
+        "-splitf", splitRange,
         "-out", temporaryFileName,
         clip.filePath
     ];
@@ -292,17 +292,18 @@ export async function runMp4Box(
 
     // Percorso eseguibile letto dalla configurazione
     const mp4BoxPath = config.mp4BoxExePath;
-
-
+    
+    
     await runConcurrent(
         clips,
         config.maxConcurrencyProcesses,
         async (clip: Clip) => {
-
+            
             const clipNumber = ++started;
-
+            
             try {
-
+                
+                const startTime = performance.now();
                 await runMp4BoxSingle(
                     mp4BoxPath,
                     config.outputFolder,
@@ -311,9 +312,8 @@ export async function runMp4Box(
                     config.separateSequences
                 );
 
-                AppLog.instance.log(
-                    `${clipNumber} di ${total} - Clip "${calcFinalFileName(clip)}" elaborata correttamente!`
-                );
+                const elapsed = (performance.now() - startTime) / 1000;
+                AppLog.instance.log(`${clipNumber} di ${total} - Clip "${calcFinalFileName(clip)}" elaborata correttamente! - Tempo impiegato: ${elapsed.toFixed(4)} s`);
 
             }
             catch (error) {

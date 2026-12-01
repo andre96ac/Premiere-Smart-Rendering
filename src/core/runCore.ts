@@ -31,10 +31,14 @@ export async function runCore(config: AppConfig, onProgress?: (completed: number
         await AppLog.instance.saveDataOnFile(clips, 'converted-data.json');
 
         await createMainProgectDir(config.outputFolder);
+
+        const startTime = performance.now();
         
         await callEngine(clips, config, onProgress);
     
+        const elapsed = (performance.now() - startTime) / 1000;
         AppLog.instance.log(`Taglio progetto "${config.premiereXmlPath}" terminato`)
+        AppLog.instance.log(`Tempo totale impiegato: ${elapsed.toFixed(4)} s`)
     
     } catch(e){
         const error = e as Error;
