@@ -37,6 +37,7 @@ function _runMp4BoxSingle(
 
         let spawnError: Error | undefined;
         let settled = false;
+        let sttsPatchesFailed = false;
 
 
         // Collega uno stream di MP4Box al file di log
@@ -56,8 +57,27 @@ function _runMp4BoxSingle(
 
             reader.on("line", (line: string) => {
 
-                AppLog.instance.appendDataOnMainProcessLog(`[${logLabel}] [${streamName}] ${line}`, _getLogTypeFromLine(line));
+                // Verifico se MP4Box ha segnalato il problema STTS
+                const isSttsPatchFailure = line.toLowerCase().includes("stts patches failed");
 
+                AppLog.instance.appendDataOnMainProcessLog(`[${logLabel}] [${streamName}] ${line}`, _getLogTypeFromLine(line));
+                // Nessun problema stts, termino qui
+                if (!isSttsPatchFailure || sttsPatchesFailed) {
+                    return;
+                }
+                // !!PROBLEMA STTS - Memorizzo che è stata rilevata l'anomalia
+                sttsPatchesFailed = true;
+
+                AppLog.instance.appendDataOnMainProcessLog(`[${logLabel}] [MP4BOX ABORT] Rilevato errore "stts patches failed" - Interruzione del processo...`, LogType.err);
+
+                // Interrompo forzatamente MP4Box
+                const killed = child.kill("SIGKILL");
+
+                if (!killed) {
+
+                    AppLog.instance.appendDataOnMainProcessLog(`[${logLabel}] [MP4BOX ABORT WARNING] Impossibile inviare il comando di terminazione.`,LogType.warn);
+
+                }
             });
 
         };
@@ -87,29 +107,28 @@ function _runMp4BoxSingle(
         child.on("close", (code, signal) => {
 
             AppLog.instance.appendDataOnMainProcessLog(`[${logLabel}] [PROCESS END] exitCode=${code}, signal=${signal ?? "none"}`, code == 0? LogType.log : LogType.err);
-
+            //Errore avvio processo o processo già concluso
             if (spawnError || settled) return;
+            
+            //concludiamo
+            settled = true;
 
-            if (code === 0) {
+            // Se MP4Box è stato interrotto per l'anomalia STTS
+            if (sttsPatchesFailed) {
+                reject(new Error(`MP4Box interrotto: rilevato "stts patches failed". Clip: ${logLabel} SKIPPATA`));
+            }
 
-                settled = true;
-
+            //Tutto Ok
+            else if (code === 0) {
                 resolve({
                     exitCode: 0,
                     stderr: ""
                 });
+            } 
 
-            } else {
-
-                settled = true;
-
-                reject(
-                    new Error(
-                        `MP4Box terminato con codice ${code}. ` +
-                        `Consultare il log MP4Box per i dettagli: ${logLabel}`
-                    )
-                );
-
+            // altro errore
+            else {
+                reject(new Error(`MP4Box terminato con codice ${code}. Consultare il log MP4Box per i dettagli: ${logLabel}`));
             }
 
         });
