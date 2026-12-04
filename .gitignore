@@ -2,8 +2,9 @@ node_modules
 dist
 log
 release
-ffmpeg.exe
 icon-assets
-mp4box
+
 ffmpeg
+mp4box
+
 
