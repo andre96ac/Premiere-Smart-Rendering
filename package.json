@@ -46,6 +46,10 @@
         "from": "resources/mp4box",
         "to": "mp4box"
         
+      },
+      {
+        "from": "third_party",
+        "to": "third_party"
       }
     ],
     "win": {
