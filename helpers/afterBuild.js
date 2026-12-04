@@ -8,8 +8,9 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
+import packageJson from "../package.json" with { type: "json" };
 
-const buildName = "Premiere Smart Rendering - Portable";
+const buildName = `Premiere Smart Rendering Portable ${packageJson.version}`;
 
 
 const execFileAsync = promisify(execFile);
