@@ -23,7 +23,6 @@ export async function runCore(config: AppConfig, onProgress?: (completed: number
     
         const data = await loadXml(config.premiereXmlPath);
     
-    
         await AppLog.instance.saveDataOnFile(data, 'data.json');
         
         const clips = parseXml(data);

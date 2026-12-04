@@ -1,6 +1,6 @@
 {
   "name": "premiere-smart-rendering",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "enable smart rendering in premiere pro using ffmpeg",
   "author": "Andrea Cuppini",
   "type": "module",
